@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Psixologik Barqarorlik va Kognitiv Rivojlanish O'yinlari</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1><i class="fas fa-brain"></i> Aqlli O'yinlar</h1>
+            <nav class="nav">
+                <button class="nav-btn active" data-section="home">Bosh sahifa</button>
+                <button class="nav-btn" data-section="games">O'yinlar</button>
+                <button class="nav-btn" data-section="profile">Profil</button>
+                <button class="nav-btn" data-section="achievements">Yutuqlar</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- Bosh sahifa -->
+        <section id="home" class="section active">
+            <div class="container">
+                <div class="hero">
+                    <h2>Psixologik Barqarorlik va Kognitiv Rivojlanish</h2>
+                    <p>O'yin orqali o'zingizni rivojlantiring va psixologik barqarorlikka erishing!</p>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <i class="fas fa-trophy"></i>
+                            <h3 id="total-points">0</h3>
+                            <p>Jami ball</p>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-gamepad"></i>
+                            <h3 id="games-played">0</h3>
+                            <p>O'ynalgan o'yinlar</p>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-medal"></i>
+                            <h3 id="achievements-count">0</h3>
+                            <p>Yutuqlar</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- O'yinlar bo'limi -->
+        <section id="games" class="section">
+            <div class="container">
+                <h2>O'yinlar</h2>
+                <div class="games-grid">
+                    <!-- Psixologik barqarorlik o'yinlari -->
+                    <div class="game-category">
+                        <h3><i class="fas fa-heart"></i> Psixologik Barqarorlik</h3>
+                        <div class="games-row">
+                            <div class="game-card" data-game="breathing">
+                                <div class="game-icon">
+                                    <i class="fas fa-wind"></i>
+                                </div>
+                                <h4>Nafas Olish Mashqi</h4>
+                                <p>Stressni kamaytirish va tinchlantiruvchi nafas olish texnikasi</p>
+                                <button class="play-btn">O'ynash</button>
+                            </div>
+                            <div class="game-card" data-game="meditation">
+                                <div class="game-icon">
+                                    <i class="fas fa-leaf"></i>
+                                </div>
+                                <h4>Meditatsiya Mashqi</h4>
+                                <p>Ongni tinchlantirish va diqqatni jamlash</p>
+                                <button class="play-btn">O'ynash</button>
+                            </div>
+                            <div class="game-card" data-game="emotion">
+                                <div class="game-icon">
+                                    <i class="fas fa-smile"></i>
+                                </div>
+                                <h4>Hissiyotlarni Boshqarish</h4>
+                                <p>Turli hissiyotlarni tanib olish va boshqarish</p>
+                                <button class="play-btn">O'ynash</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kognitiv rivojlanish o'yinlari -->
+                    <div class="game-category">
+                        <h3><i class="fas fa-brain"></i> Kognitiv Rivojlanish</h3>
+                        <div class="games-row">
+                            <div class="game-card" data-game="memory">
+                                <div class="game-icon">
+                                    <i class="fas fa-th"></i>
+                                </div>
+                                <h4>Xotira O'yini</h4>
+                                <p>Xotirani kuchaytirish va eslab qolish qobiliyatini rivojlantirish</p>
+                                <button class="play-btn">O'ynash</button>
+                            </div>
+                            <div class="game-card" data-game="attention">
+                                <div class="game-icon">
+                                    <i class="fas fa-eye"></i>
+                                </div>
+                                <h4>Diqqat Mashqi</h4>
+                                <p>Diqqatni jamlash va konsentratsiya qobiliyatini oshirish</p>
+                                <button class="play-btn">O'ynash</button>
+                            </div>
+                            <div class="game-card" data-game="logic">
+                                <div class="game-icon">
+                                    <i class="fas fa-puzzle-piece"></i>
+                                </div>
+                                <h4>Mantiqiy Fikrlash</h4>
+                                <p>Mantiqiy fikrlash va muammolarni yechish qobiliyati</p>
+                                <button class="play-btn">O'ynash</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profil bo'limi -->
+        <section id="profile" class="section">
+            <div class="container">
+                <h2>Foydalanuvchi Profili</h2>
+                <div class="profile-content">
+                    <div class="profile-info">
+                        <div class="avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h3 id="username">O'quvchi</h3>
+                        <p>Darajangiz: <span id="user-level">1</span></p>
+                    </div>
+                    <div class="progress-stats">
+                        <div class="progress-item">
+                            <label>Psixologik barqarorlik</label>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="stability-progress" style="width: 0%"></div>
+                            </div>
+                            <span id="stability-percent">0%</span>
+                        </div>
+                        <div class="progress-item">
+                            <label>Kognitiv rivojlanish</label>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="cognitive-progress" style="width: 0%"></div>
+                            </div>
+                            <span id="cognitive-percent">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Yutuqlar bo'limi -->
+        <section id="achievements" class="section">
+            <div class="container">
+                <h2>Yutuqlar</h2>
+                <div class="achievements-grid" id="achievements-list">
+                    <!-- Yutuqlar JavaScript orqali qo'shiladi -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- O'yin modallari -->
+    <div id="game-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="game-container">
+                <!-- O'yin mazmuni bu yerda ko'rsatiladi -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
