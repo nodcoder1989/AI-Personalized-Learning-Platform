@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>21-dars: Yo'l. Yo'nalish - Interaktiv topshiriq</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #2d3748;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .instruction {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .instruction strong {
+            color: #d97706;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .color-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .color-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .green-btn {
+            background: #22c55e;
+            color: white;
+        }
+
+        .green-btn.active {
+            background: #16a34a;
+            box-shadow: 0 0 0 3px #86efac;
+        }
+
+        .blue-btn {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .blue-btn.active {
+            background: #2563eb;
+            box-shadow: 0 0 0 3px #93c5fd;
+        }
+
+        .clear-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background: #dc2626;
+        }
+
+        .canvas-container {
+            position: relative;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        canvas {
+            border: 3px solid #e5e7eb;
+            border-radius: 10px;
+            cursor: crosshair;
+            display: block;
+            margin: 0 auto;
+            background: white;
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 8px;
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f3f4f6;
+            border-radius: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .legend-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            .instruction {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 21-dars: Yo'l. Yo'nalish</h1>
+            <p style="color: #4a5568; font-size: 18px;">1-topshiriq - Interaktiv yo'l xaritasi</p>
+        </div>
+
+        <div class="instruction">
+            <strong>Topshiriq:</strong> Sxemaga qarang. Agar yo'lda berilgan yo'l belgilari uchrasa, har bir mashina qaysi uyga yetib boradi? 
+            <strong style="color: #22c55e;">Yashil</strong> qalam bilan yashil mashinaning, 
+            <strong style="color: #3b82f6;">ko'k</strong> qalam bilan esa ko'k mashinaning uyigacha bo'lgan yo'lini chizing.
+        </div>
+
+        <div class="controls">
+            <button class="color-btn green-btn active" id="greenBtn" onclick="selectColor('green')">
+                🟢 Yashil qalam (Yashil mashina)
+            </button>
+            <button class="color-btn blue-btn" id="blueBtn" onclick="selectColor('blue')">
+                🔵 Ko'k qalam (Ko'k mashina)
+            </button>
+            <button class="color-btn clear-btn" onclick="clearCanvas()">
+                🗑️ Tozalash
+            </button>
+        </div>
+
+        <div class="status" id="status">
+            Tanlangan: Yashil qalam 🟢
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="roadCanvas" width="1000" height="800"></canvas>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-icon">🏠</div>
+                <span>Uylar (1-12 raqamli)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon">🚦</div>
+                <span>Yo'l belgilari</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon">🔄</div>
+                <span>Aylanma yo'l</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon">🚗</div>
+                <span>Mashinalar</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('roadCanvas');
+        const ctx = canvas.getContext('2d');
+        let currentColor = '#22c55e'; // Green by default
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        // Initialize canvas
+        function initCanvas() {
+            drawRoadMap();
+        }
+
+        function drawRoadMap() {
+            // Clear canvas
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw roads
+            ctx.strokeStyle = '#6b7280';
+            ctx.lineWidth = 50;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // Main horizontal road at bottom
+            ctx.beginPath();
+            ctx.moveTo(50, 720);
+            ctx.lineTo(950, 720);
+            ctx.stroke();
+
+            // Main horizontal road in middle
+            ctx.beginPath();
+            ctx.moveTo(50, 400);
+            ctx.lineTo(950, 400);
+            ctx.stroke();
+
+            // Vertical roads
+            drawVerticalRoad(200, 720, 200, 550);
+            drawVerticalRoad(400, 720, 400, 550);
+            drawVerticalRoad(600, 720, 600, 550);
+            drawVerticalRoad(800, 720, 800, 550);
+            
+            drawVerticalRoad(300, 450, 300, 250);
+            drawVerticalRoad(700, 450, 700, 250);
+
+            // Roundabouts
+            drawRoundabout(350, 500, 80);
+            drawRoundabout(650, 500, 80);
+
+            // Draw houses
+            drawHouse(100, 680, '1', '#fef3c7');
+            drawHouse(250, 600, '2', '#fecaca');
+            drawHouse(350, 630, '3', '#d1fae5');
+            drawHouse(550, 600, '4', '#ddd6fe');
+            drawHouse(600, 630, '5', '#fae8ff');
+            drawHouse(850, 680, '6', '#cffafe');
+            drawHouse(150, 450, '7', '#fed7aa');
+            drawHouse(100, 380, '8', '#fce7f3');
+            drawHouse(700, 630, '9', '#e0e7ff');
+            drawHouse(850, 380, '10', '#fef08a');
+            drawHouse(250, 220, '11', '#bfdbfe');
+            drawHouse(750, 220, '12', '#d9f99d');
+
+            // Draw road signs
+            drawSpeedLimit(220, 520, '40');
+            drawSpeedLimit(380, 630, '40');
+            drawSpeedLimit(530, 750, '60');
+            drawSpeedLimit(730, 750, '60');
+            drawSpeedLimit(180, 330, '40');
+
+            drawSign(120, 380, '⚠️', '#fef3c7');
+            drawSign(230, 420, 'P', '#93c5fd');
+            drawSign(400, 560, '⬅️', '#a5b4fc');
+            drawSign(600, 560, '➡️', '#a5b4fc');
+            drawSign(300, 750, '⬅️', '#a5b4fc');
+            drawSign(500, 750, '➡️', '#a5b4fc');
+            drawSign(650, 380, '⬅️', '#a5b4fc');
+            drawSign(170, 600, '🚶', '#9ca3af');
+            drawSign(320, 750, '🚫', '#fca5a5');
+            drawSign(620, 750, '🚫', '#fca5a5');
+            drawSign(670, 560, '🚫', '#fca5a5');
+            drawSign(650, 750, '🚶', '#9ca3af');
+
+            // Hospital signs
+            drawSign(330, 670, '🏥', '#fecaca');
+            drawSign(780, 380, '🏥', '#fecaca');
+
+            // Priority road sign
+            drawSign(480, 550, '◆', '#fef08a');
+
+            // Cars at bottom
+            drawCar(70, 760, '#22c55e', '🚗');
+            drawCar(850, 760, '#3b82f6', '🚙');
+
+            // Bottom legend icons
+            drawSmallIcon(120, 780, '🚗', '#22c55e');
+            drawSmallIcon(160, 780, '🚫', '#fca5a5');
+            drawSmallIcon(200, 780, '◆', '#fef08a');
+            drawSmallIcon(240, 780, '➡️', '#a5b4fc');
+            drawSmallIcon(280, 780, '🏥', '#fecaca');
+            drawSmallIcon(350, 780, '🏠', '#e5e7eb');
+            
+            drawSmallIcon(540, 780, '🏠', '#e5e7eb');
+            drawSmallIcon(600, 780, '40', '#ffffff');
+            drawSmallIcon(640, 780, '⬅️', '#a5b4fc');
+            drawSmallIcon(680, 780, '🚫', '#fca5a5');
+            drawSmallIcon(780, 780, '🚙', '#3b82f6');
+        }
+
+        function drawVerticalRoad(x1, y1, x2, y2) {
+            ctx.strokeStyle = '#6b7280';
+            ctx.lineWidth = 50;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+        }
+
+        function drawRoundabout(x, y, radius) {
+            // Outer circle
+            ctx.strokeStyle = '#6b7280';
+            ctx.lineWidth = 50;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Inner circle (center island)
+            ctx.fillStyle = '#86efac';
+            ctx.beginPath();
+            ctx.arc(x, y, radius - 35, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Direction arrows
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 30px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🔄', x, y);
+        }
+
+        function drawHouse(x, y, number, color) {
+            // House base
+            ctx.fillStyle = color;
+            ctx.strokeStyle = '#374151';
+            ctx.lineWidth = 2;
+            ctx.fillRect(x - 25, y - 25, 50, 50);
+            ctx.strokeRect(x - 25, y - 25, 50, 50);
+
+            // Roof
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.moveTo(x, y - 40);
+            ctx.lineTo(x - 30, y - 25);
+            ctx.lineTo(x + 30, y - 25);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Number
+            ctx.fillStyle = '#166534';
+            ctx.font = 'bold 24px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(number, x, y);
+        }
+
+        function drawSpeedLimit(x, y, limit) {
+            // Circle
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(x, y, 20, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Number
+            ctx.fillStyle = '#dc2626';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(limit, x, y);
+        }
+
+        function drawSign(x, y, symbol, color) {
+            if (symbol === 'P') {
+                // Parking sign (square)
+                ctx.fillStyle = color;
+                ctx.strokeStyle = '#374151';
+                ctx.lineWidth = 2;
+                ctx.fillRect(x - 20, y - 20, 40, 40);
+                ctx.strokeRect(x - 20, y - 20, 40, 40);
+                ctx.fillStyle = '#1e40af';
+                ctx.font = 'bold 24px Arial';
+            } else {
+                // Other signs (circle)
+                ctx.fillStyle = color;
+                ctx.strokeStyle = '#374151';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(x, y, 20, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            ctx.font = '20px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            if (symbol === 'P') {
+                ctx.fillStyle = '#1e40af';
+            } else {
+                ctx.fillStyle = '#1f2937';
+            }
+            ctx.fillText(symbol, x, y);
+        }
+
+        function drawCar(x, y, color, emoji) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x - 25, y - 15, 50, 30);
+            ctx.fillStyle = '#1f2937';
+            ctx.font = '30px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(emoji, x, y);
+        }
+
+        function drawSmallIcon(x, y, symbol, bgColor) {
+            ctx.fillStyle = bgColor;
+            ctx.strokeStyle = '#374151';
+            ctx.lineWidth = 2;
+            ctx.fillRect(x - 15, y - 15, 30, 30);
+            ctx.strokeRect(x - 15, y - 15, 30, 30);
+            
+            ctx.fillStyle = '#1f2937';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(symbol, x, y);
+        }
+
+        function selectColor(color) {
+            const greenBtn = document.getElementById('greenBtn');
+            const blueBtn = document.getElementById('blueBtn');
+            const status = document.getElementById('status');
+
+            if (color === 'green') {
+                currentColor = '#22c55e';
+                greenBtn.classList.add('active');
+                blueBtn.classList.remove('active');
+                status.textContent = 'Tanlangan: Yashil qalam 🟢';
+                status.style.background = '#d1fae5';
+                status.style.color = '#166534';
+            } else {
+                currentColor = '#3b82f6';
+                blueBtn.classList.add('active');
+                greenBtn.classList.remove('active');
+                status.textContent = 'Tanlangan: Ko\'k qalam 🔵';
+                status.style.background = '#dbeafe';
+                status.style.color = '#1e40af';
+            }
+        }
+
+        function clearCanvas() {
+            drawRoadMap();
+        }
+
+        // Drawing functionality
+        canvas.addEventListener('mousedown', (e) => {
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            lastX = e.clientX - rect.left;
+            lastY = e.clientY - rect.top;
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isDrawing) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const currentX = e.clientX - rect.left;
+            const currentY = e.clientY - rect.top;
+
+            ctx.strokeStyle = currentColor;
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(currentX, currentY);
+            ctx.stroke();
+
+            lastX = currentX;
+            lastY = currentY;
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            isDrawing = false;
+        });
+
+        canvas.addEventListener('mouseout', () => {
+            isDrawing = false;
+        });
+
+        // Touch support for mobile
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            lastX = touch.clientX - rect.left;
+            lastY = touch.clientY - rect.top;
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (!isDrawing) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            const currentX = touch.clientX - rect.left;
+            const currentY = touch.clientY - rect.top;
+
+            ctx.strokeStyle = currentColor;
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(currentX, currentY);
+            ctx.stroke();
+
+            lastX = currentX;
+            lastY = currentY;
+        });
+
+        canvas.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            isDrawing = false;
+        });
+
+        // Initialize
+        initCanvas();
+    </script>
+</body>
+</html>
