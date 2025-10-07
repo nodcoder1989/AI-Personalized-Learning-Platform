@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Yo'l yo'nalish — Interaktiv chizish</title>
+  <style>
+    :root {
+      --blue: #1e90ff;
+      --green: #16a34a;
+      --eraser: #ef4444;
+      --ink: #111827;
+      --bg: #0b1324;
+      --panel: #0f1a33;
+      --muted: #9ca3af;
+      --ring: #fbbf24;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+        Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 70% -200px, #122044 0, #0a0f1f 60%, #070a14 100%);
+      color: #e5e7eb;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app {
+      width: min(1100px, 96vw);
+      margin: 20px auto 32px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    header h2 {
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: .2px;
+    }
+    header small { color: var(--muted); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px;
+      background: linear-gradient(180deg, #102245, #0d1b39);
+      border: 1px solid #1f2b4a;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
+    }
+    .group { display: inline-flex; align-items: center; gap: 8px; }
+    .sep { width: 1px; background: #223156; align-self: stretch; margin: 0 6px; }
+
+    .btn {
+      appearance: none;
+      border: 1px solid #203259;
+      background: #0c1731;
+      color: #e5e7eb;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform .05s ease, background .2s ease, box-shadow .2s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.06);
+      user-select: none;
+    }
+    .btn[aria-pressed="true"] {
+      outline: 2px solid var(--ring);
+      outline-offset: 0;
+      background: #0b254f;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(1px); }
+    .btn--green .dot { background: var(--green); }
+    .btn--blue .dot { background: var(--blue); }
+    .btn--eraser .dot { background: var(--eraser); }
+    .dot {
+      width: 14px; height: 14px; border-radius: 999px; display: inline-block;
+      box-shadow: 0 0 0 2px rgba(255,255,255,.08) inset;
+    }
+
+    .slider {
+      display: inline-flex; align-items: center; gap: 8px; color: #cbd5e1;
+      padding: 6px 8px; background: #0a1732; border: 1px solid #203259; border-radius: 10px;
+    }
+    .slider input[type="range"] { width: 140px; }
+    .slider .preview {
+      width: 28px; height: 28px; border-radius: 999px; background: linear-gradient(180deg,#0d203f,#0a1630);
+      border: 1px solid #203259; display: grid; place-items: center;
+    }
+    .slider .preview-c {
+      width: var(--w, 6px); height: var(--w, 6px); background: currentColor; border-radius: 999px;
+    }
+
+    .uploader input { display: none; }
+    .uploader label {
+      cursor: pointer; padding: 8px 12px; border-radius: 10px; border: 1px solid #203259; background: #0c1731;
+      box-shadow: 0 4px 10px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.06);
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+
+    .stage-wrap {
+      margin-top: 14px;
+      background: #0b1735;
+      border: 1px solid #1f2b4a;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      /* Height will follow image ratio; use min-height until an image is loaded */
+      min-height: 60vh;
+      display: grid;
+      place-items: center;
+      background: repeating-conic-gradient(from 45deg, #0f1c3d 0 25%, #0c1731 0 50%) 0 0/16px 16px;
+    }
+    canvas { display: block; max-width: 100%; height: auto; }
+    .canvas-stack { position: relative; }
+    .canvas-stack canvas { position: absolute; inset: 0; margin: auto; }
+    .canvas-stack canvas:first-child { z-index: 0; }
+    .canvas-stack canvas:last-child { z-index: 1; }
+
+    .help {
+      margin-top: 10px; color: #cbd5e1; font-size: 14px; line-height: 1.4;
+    }
+    .kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      background: #0b1530; border: 1px solid #223156; padding: 2px 6px; border-radius: 6px; color: #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h2>21-dars: Yo'l yo'nalish — interaktiv mashq</h2>
+        <small>Rasm ustiga yashil va ko'k yo'lni chizing. Fayl yuklab export qilishingiz mumkin.</small>
+      </div>
+    </header>
+
+    <div class="toolbar" role="toolbar" aria-label="Chizish asboblari">
+      <div class="group uploader">
+        <input id="fileInput" type="file" accept="image/*" />
+        <label for="fileInput" class="btn" title="Sxema rasmini yuklash">
+          <span class="dot" style="background:#fbbf24"></span>
+          <span>Rasm yuklash</span>
+        </label>
+      </div>
+      <span class="sep" aria-hidden="true"></span>
+      <div class="group">
+        <button id="greenBtn" class="btn btn--green" aria-pressed="true" title="Yashil qalam (G)"><span class="dot"></span>Yashil</button>
+        <button id="blueBtn" class="btn btn--blue" aria-pressed="false" title="Ko'k qalam (B)"><span class="dot"></span>Ko'k</button>
+        <button id="eraserBtn" class="btn btn--eraser" aria-pressed="false" title="O'chirgich (E)"><span class="dot"></span>O'chirgich</button>
+      </div>
+      <div class="group slider" title="Chiziq qalinligi">
+        <span>Qalinlik</span>
+        <input id="widthSlider" type="range" min="2" max="22" step="1" value="8" />
+        <span class="preview" id="widthPreview"><span class="preview-c" style="--w: 8px"></span></span>
+      </div>
+      <span class="sep" aria-hidden="true"></span>
+      <div class="group">
+        <button id="undoBtn" class="btn" title="Bekor qilish (Ctrl/Cmd+Z)">Bekor qilish</button>
+        <button id="clearBtn" class="btn" title="Hammasini tozalash">Tozalash</button>
+        <button id="saveBtn" class="btn" title="PNG faylga saqlash">PNG saqlash</button>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <div id="stage" class="stage">
+        <!-- Canvases will be inserted here after init -->
+        <div class="canvas-stack" id="stack" hidden>
+          <canvas id="bgCanvas"></canvas>
+          <canvas id="drawCanvas"></canvas>
+        </div>
+        <div id="placeholder" style="text-align:center; padding: 26px 20px; color:#cbd5e1;">
+          <h3 style="margin:0 0 8px">Sxema rasmini yuklang</h3>
+          <p style="margin:0">Pastdagi <strong>Rasm yuklash</strong> tugmasi orqali darsdagi sahifa fotosini tanlang.<br/>
+            So'ng <span class="kbd">Yashil</span> yoki <span class="kbd">Ko'k</span> qalam bilan yo'lni chizing.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="help">
+      Qisqa tugmalar: <span class="kbd">G</span> — yashil, <span class="kbd">B</span> — ko'k,
+      <span class="kbd">E</span> — o'chirgich, <span class="kbd">Ctrl/⌘+Z</span> — bekor qilish.
+      Saqlanganda rasm va chizilgan yo'l bitta <span class="kbd">.png</span> faylga birlashtiriladi.
+    </p>
+  </div>
+
+  <script>
+    (function() {
+      const GREEN = getCssVar('--green');
+      const BLUE = getCssVar('--blue');
+
+      // UI elements
+      const fileInput = document.getElementById('fileInput');
+      const greenBtn = document.getElementById('greenBtn');
+      const blueBtn = document.getElementById('blueBtn');
+      const eraserBtn = document.getElementById('eraserBtn');
+      const widthSlider = document.getElementById('widthSlider');
+      const widthPreview = document.getElementById('widthPreview').firstElementChild;
+
+      const undoBtn = document.getElementById('undoBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const saveBtn = document.getElementById('saveBtn');
+
+      const stack = document.getElementById('stack');
+      const placeholder = document.getElementById('placeholder');
+
+      const bgCanvas = document.getElementById('bgCanvas');
+      const drawCanvas = document.getElementById('drawCanvas');
+      const bg = bgCanvas.getContext('2d');
+      const pen = drawCanvas.getContext('2d');
+
+      // Drawing state
+      let tool = 'pen'; // 'pen' | 'eraser'
+      let color = GREEN; // GREEN or BLUE
+      let strokeWidth = Number(widthSlider.value);
+      let drawing = false;
+      let lastX = 0, lastY = 0;
+
+      // History (only for drawing layer)
+      const history = [];
+      let historyIndex = -1;
+
+      // Helpers
+      function getCssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+      function setPressed(btn, pressed) { btn.setAttribute('aria-pressed', String(pressed)); }
+      function setMode(newTool, newColor) {
+        tool = newTool;
+        if (newColor) color = newColor;
+        setPressed(eraserBtn, tool === 'eraser');
+        setPressed(greenBtn, tool === 'pen' && color === GREEN);
+        setPressed(blueBtn, tool === 'pen' && color === BLUE);
+        pen.globalCompositeOperation = tool === 'eraser' ? 'destination-out' : 'source-over';
+        drawPreviewDot();
+      }
+      function drawPreviewDot() {
+        widthPreview.style.setProperty('--w', strokeWidth + 'px');
+        widthPreview.parentElement.style.color = tool === 'eraser' ? getCssVar('--eraser') : color;
+      }
+
+      function ensureStageVisible() {
+        stack.hidden = false; placeholder.hidden = true;
+      }
+
+      function setCanvasSize(w, h) {
+        // Set backing size
+        bgCanvas.width = w; bgCanvas.height = h;
+        drawCanvas.width = w; drawCanvas.height = h;
+        // Clear
+        bg.clearRect(0,0,w,h);
+        pen.clearRect(0,0,w,h);
+      }
+
+      function fitToImage(img) {
+        setCanvasSize(img.naturalWidth, img.naturalHeight);
+        bg.drawImage(img, 0, 0, bgCanvas.width, bgCanvas.height);
+        saveState(); // base blank state
+      }
+
+      function getPoint(evt) {
+        const rect = drawCanvas.getBoundingClientRect();
+        // Handle touch
+        let clientX = evt.clientX, clientY = evt.clientY;
+        if (evt.touches && evt.touches[0]) {
+          clientX = evt.touches[0].clientX;
+          clientY = evt.touches[0].clientY;
+        }
+        const x = (clientX - rect.left) * (drawCanvas.width / rect.width);
+        const y = (clientY - rect.top) * (drawCanvas.height / rect.height);
+        return [x, y];
+      }
+
+      function beginStroke(x, y) {
+        drawing = true;
+        pen.lineCap = 'round';
+        pen.lineJoin = 'round';
+        pen.lineWidth = strokeWidth;
+        if (tool === 'pen') pen.strokeStyle = color;
+        pen.beginPath();
+        pen.moveTo(x, y);
+        lastX = x; lastY = y;
+      }
+
+      function continueStroke(x, y) {
+        if (!drawing) return;
+        // Simple smoothing by drawing small segments
+        pen.lineTo(x, y);
+        pen.stroke();
+        lastX = x; lastY = y;
+      }
+
+      function endStroke() {
+        if (!drawing) return;
+        drawing = false;
+        pen.closePath();
+        saveState();
+      }
+
+      function saveState() {
+        // Store PNG data URL for memory friendliness
+        try {
+          const data = drawCanvas.toDataURL('image/png');
+          // If we undid some steps and then draw, drop the "future" states
+          history.splice(historyIndex + 1);
+          history.push(data);
+          historyIndex = history.length - 1;
+        } catch (e) {
+          // Fallback to ImageData if toDataURL is not allowed
+          const data = pen.getImageData(0, 0, drawCanvas.width, drawCanvas.height);
+          history.splice(historyIndex + 1);
+          history.push(data);
+          historyIndex = history.length - 1;
+        }
+      }
+
+      function restoreState(index) {
+        if (index < 0 || index >= history.length) return;
+        const state = history[index];
+        pen.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        if (typeof state === 'string') {
+          const img = new Image();
+          img.onload = () => pen.drawImage(img, 0, 0);
+          img.src = state;
+        } else {
+          pen.putImageData(state, 0, 0);
+        }
+      }
+
+      function undo() {
+        if (historyIndex <= 0) return;
+        historyIndex -= 1;
+        restoreState(historyIndex);
+      }
+
+      function clearDrawing() {
+        pen.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        saveState();
+      }
+
+      function exportPNG() {
+        const out = document.createElement('canvas');
+        out.width = bgCanvas.width; out.height = bgCanvas.height;
+        const ctx = out.getContext('2d');
+        ctx.drawImage(bgCanvas, 0, 0);
+        ctx.drawImage(drawCanvas, 0, 0);
+        const link = document.createElement('a');
+        link.href = out.toDataURL('image/png');
+        link.download = 'yo-nalish-chizilgan.png';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+
+      // Event wiring
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+          ensureStageVisible();
+          fitToImage(img);
+        };
+        img.onerror = () => alert('Rasmni o\'qishda xatolik. Iltimos, boshqa fayl tanlang.');
+        img.src = URL.createObjectURL(file);
+      });
+
+      greenBtn.addEventListener('click', () => setMode('pen', GREEN));
+      blueBtn.addEventListener('click', () => setMode('pen', BLUE));
+      eraserBtn.addEventListener('click', () => setMode(tool === 'eraser' ? 'pen' : 'eraser'));
+
+      widthSlider.addEventListener('input', () => {
+        strokeWidth = Number(widthSlider.value);
+        drawPreviewDot();
+      });
+
+      // Pointer / touch drawing
+      const prevent = (e) => e.preventDefault();
+      ['touchstart','touchmove','touchend','touchcancel'].forEach(type => {
+        drawCanvas.addEventListener(type, prevent, { passive: false });
+      });
+
+      function pointerDown(e) {
+        const [x, y] = getPoint(e);
+        beginStroke(x, y);
+      }
+      function pointerMove(e) {
+        if (!drawing) return;
+        const [x, y] = getPoint(e);
+        continueStroke(x, y);
+      }
+      function pointerUp() { endStroke(); }
+
+      drawCanvas.addEventListener('mousedown', pointerDown);
+      drawCanvas.addEventListener('mousemove', pointerMove);
+      window.addEventListener('mouseup', pointerUp);
+
+      drawCanvas.addEventListener('touchstart', pointerDown);
+      drawCanvas.addEventListener('touchmove', pointerMove);
+      window.addEventListener('touchend', pointerUp);
+      window.addEventListener('touchcancel', pointerUp);
+
+      // Actions
+      undoBtn.addEventListener('click', undo);
+      clearBtn.addEventListener('click', clearDrawing);
+      saveBtn.addEventListener('click', exportPNG);
+
+      // Hotkeys
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'g' || e.key === 'G') setMode('pen', GREEN);
+        if (e.key === 'b' || e.key === 'B') setMode('pen', BLUE);
+        if (e.key === 'e' || e.key === 'E') setMode(tool === 'eraser' ? 'pen' : 'eraser');
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+      });
+
+      // Initialize with a blank portrait canvas so UI is usable even before upload
+      (function initBlank() {
+        ensureStageVisible();
+        const w = 1000, h = 1400; // A4-ish portrait
+        setCanvasSize(w, h);
+        // Subtle paper-like background for blank mode
+        const g = bg.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(1, '#f5f7fb');
+        bg.fillStyle = g; bg.fillRect(0, 0, w, h);
+        bg.fillStyle = '#9aa7c1';
+        bg.font = '16px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto';
+        bg.textAlign = 'center';
+        bg.fillText("Rasm yuklang yoki bevosita chizishni boshlang", w/2, 36);
+        saveState();
+        drawPreviewDot();
+      })();
+    })();
+  </script>
+</body>
+</html>
